@@ -2,6 +2,12 @@
 
 Take roll call on a phone for LGFA, Camogie or a dual session. Coaches sign in with Google. The team administrator owns a private Google Sheet and two standalone Apps Script projects. Only source code and synthetic test fixtures belong here.
 
+## Celbridge GAA · Girls 2015
+
+**[Open the coaches’ app](https://irishshagua.github.io/gaa-team-admin/)** · [Go straight to attendance](https://irishshagua.github.io/gaa-team-admin/attendance/)
+
+Sign in with the Google account your team administrator has approved. For quick access on match days, add the app landing page to your phone’s home screen.
+
 ## At the pitch
 
 1. Check the date, code and venue. The app opens the latest dated non-cancelled event, which can be a future event. Pick a different event if needed.
@@ -22,7 +28,7 @@ The owner is automatically an admin. An app role does not grant Drive access. Al
 
 ## Set up another team
 
-See [Spreadsheet layout and installation](SETUP.md) for a blank-sheet setup, sample session, access controls and release checklist. Use separate projects, sheets and keys for each team and environment. Never post real player names, contact details, spreadsheet exports, keys or deployment URLs in issues, logs or pull requests.
+See [Spreadsheet layout and installation](SETUP.md) for a blank-sheet setup, sample session, access controls and release checklist. Use separate projects, sheets and keys for each team and environment. Never post real player names, contact details, spreadsheet exports, keys or private backend URLs in issues, logs or pull requests.
 
 ## Build and verification
 
