@@ -1,0 +1,37 @@
+name: Publish coach links
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/pages.mjs', '.github/workflows/pages.yml']
+permissions: {}
+concurrency: coach-pages
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: apps-script
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node tools/pages.mjs
+        env:
+          FRONTEND_DEPLOYMENT_ID: ${{ secrets.FRONTEND_DEPLOYMENT_ID }}
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: _site
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
