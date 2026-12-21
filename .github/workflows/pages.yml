@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - id: site
         env:
-          COACH_APP_URL: ${{ vars.COACH_APP_URL }}
+          COACH_APP_URL: ${{ vars.COACH_APP_URL || 'https://script.google.com/macros/s/AKfycbzgteTfA7yqb4NhiVrpp0Mb3p7Ck6dH8axg_hdVXJQWQfXGi1yb8MT0LP_YBI8HGlpOyw/exec' }}
         run: |
           if [[ -z "$COACH_APP_URL" ]]; then
             echo "::warning::Set repository variable COACH_APP_URL to the public Coaches App URL and run Publish coach links."
