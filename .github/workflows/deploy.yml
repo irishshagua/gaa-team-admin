@@ -1,0 +1,42 @@
+name: Deploy Apps Script
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        type: choice
+        options: [frontend, backend]
+        required: true
+      publish:
+        type: boolean
+        description: Replace the selected project's source and update its deployment
+        default: false
+permissions:
+  contents: read
+concurrency: apps-script-release
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    environment: apps-script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node tests/release.mjs
+      - run: node deploy.mjs
+        env:
+          COMPONENT: ${{ inputs.component }}
+          PUBLISH: ${{ inputs.publish }}
+          CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          SCRIPT_ID: ${{ inputs.component == 'frontend' && secrets.FRONTEND_SCRIPT_ID || '' }}
+          DEPLOYMENT_ID: ${{ inputs.component == 'frontend' && secrets.FRONTEND_DEPLOYMENT_ID || '' }}
+          DATA_SCRIPT_ID: ${{ inputs.component == 'backend' && secrets.BACKEND_SCRIPT_ID || '' }}
+          DATA_DEPLOYMENT_ID: ${{ inputs.component == 'backend' && secrets.BACKEND_DEPLOYMENT_ID || '' }}
+          DATA_CONFIGURED: ${{ vars.BACKEND_SHEET_CONFIGURED }}

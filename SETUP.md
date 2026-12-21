@@ -33,3 +33,15 @@ An existing Dashboard, Latest Event tab, registration columns or bound scripts a
 ## Existing installations
 
 Back up both live projects and record current deployment versions privately. Before updating a legacy backend that embedded its sheet ID, set SPREADSHEET_ID. Preserve the existing key and URLs. Update existing deployments to new versions to retain links. Roll back by selecting the previous versions. Deleting a project breaks its deployment. Keep the previous system available until the replacement passes the full test.
+
+## Optional GitHub deployment
+
+The push workflow needs no secrets. Deploy Apps Script is a separate manual workflow restricted to main. It updates **one existing versioned deployment per run**. Use isolated test projects and synthetic data first. Never point a test frontend at a production backend.
+
+1. In GitHub Settings → Environments create **apps-script**. Restrict it to main, set a required reviewer and protect main including workflow changes. Inspect the commit before approving. Do not expose credentials to forks or pull requests.
+2. Use a dedicated test Google account where practical. In a Google Cloud project enable the Apps Script API and create a desktop OAuth client. Enable API access in [Apps Script settings](https://script.google.com/home/usersettings). Use a trusted local OAuth client to authorise offline access to https://www.googleapis.com/auth/script.projects and https://www.googleapis.com/auth/script.deployments. These permissions extend to other scripts the account can manage. Keep tokens out of chat and source control.
+3. Set environment secrets GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN, plus FRONTEND_SCRIPT_ID, FRONTEND_DEPLOYMENT_ID, BACKEND_SCRIPT_ID and BACKEND_DEPLOYMENT_ID. Script IDs come from Project Settings and deployment IDs from Manage deployments. Use IDs only. TEAM_KEY and spreadsheet IDs stay in Google's script properties.
+4. Run Actions → Deploy Apps Script → Run workflow on main with publish unchecked. Repeat for the other component. Preflight checks access, type, permissions and unpublished files. It cannot verify script properties. Confirm SPREADSHEET_ID on the backend, then set the GitHub environment variable BACKEND_SHEET_CONFIGURED to true.
+5. After reviewing backups, run again with publish checked. This replaces the selected project's source and manifest, creates a version and updates its existing URL. Check the phone app after each component. Script properties are separate. If the run stops after writing source, inspect HEAD and the deployed version before retrying. Restore the prior source and deployment version if needed.
+
+[Google API access](https://developers.google.com/apps-script/api/how-tos/enable) · [Deployment versions](https://developers.google.com/apps-script/concepts/deployments)
