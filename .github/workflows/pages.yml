@@ -5,26 +5,39 @@ on:
     branches: [main]
     paths: ['tools/pages.mjs', '.github/workflows/pages.yml']
 permissions: {}
-concurrency: coach-pages
+concurrency:
+  group: coach-pages
+  cancel-in-progress: true
 jobs:
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: apps-script
     permissions:
       contents: read
+    outputs:
+      ready: ${{ steps.site.outputs.ready }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: node tools/pages.mjs
+      - id: site
         env:
-          FRONTEND_DEPLOYMENT_ID: ${{ secrets.FRONTEND_DEPLOYMENT_ID }}
+          COACH_APP_URL: ${{ vars.COACH_APP_URL }}
+        run: |
+          if [[ -z "$COACH_APP_URL" ]]; then
+            echo "::warning::Set repository variable COACH_APP_URL to the public Coaches App URL and run Publish coach links."
+            exit 0
+          fi
+          [[ "$COACH_APP_URL" =~ ^https://script\.google\.com/macros/s/(AKfy[a-zA-Z0-9_-]{30,180})/exec$ ]] || exit 1
+          FRONTEND_DEPLOYMENT_ID="${BASH_REMATCH[1]}" node tools/pages.mjs
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        if: steps.site.outputs.ready == 'true'
         with:
           path: _site
   publish:
     needs: package
+    if: needs.package.outputs.ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
