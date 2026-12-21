@@ -36,13 +36,20 @@ async function run() {
   verifyFiles(current);
   const previous = (await api('/content?versionNumber='+version)).files;
   const same = (a,b) => a.length===b.length && a.every(x=>b.some(y=>x.name===y.name && x.type===y.type && x.source===y.source));
-  check(same(current,previous),'Unpublished edits detected. Review HEAD in Apps Script.');
+  const clean = same(current,previous);
   const read = name => readFileSync('dist/'+component+'/'+name,'utf8');
   const files = [{name:'Code',type:'SERVER_JS',source:read('Code.gs')},
     {name:'appsscript',type:'JSON',source:read('appsscript.json')}];
   const expected = verifyFiles(files).webapp;
   const web = d=>d.entryPoints.find(e=>e.webApp)?.webApp;
   const cfg = web(live)?.entryPointConfig;
+  const matchesId = d => web(d)?.url?.split(/[?#]/)[0].endsWith('/'+deployment+'/exec') === true;
+  console.log(component+' live version '+version);
+  console.log('URL contains configured deployment ID:',matchesId(live));
+  console.log('Live source matches build:',same(files,previous));
+  console.log('Editor matches live version:',clean);
+  console.log('Editor matches build:',same(files,current));
+  check(clean,'Unpublished edits detected. Review HEAD in Apps Script.');
   check(cfg && cfg.access===expected.access && cfg.executeAs===expected.executeAs,'Unexpected web app permissions');
   console.log(component+' current version '+version);
   if(env.PUBLISH!=='true') return console.log('Preflight only. No changes written.');
@@ -55,8 +62,17 @@ async function run() {
   check(same(files,(await api('/content?versionNumber='+next)).files),'Verify new source in editor before publishing');
   check((await api(path)).deploymentConfig.versionNumber===version,'Deployment changed during build');
   await api(path,'PUT',{deploymentConfig:{...live.deploymentConfig,versionNumber:next,description}});
-  const updated = await api(path);
-  check(updated.deploymentConfig.versionNumber===next && web(updated).url===web(live).url,'Review deployment in Google');
+  let updated = await api(path);
+  const versionOK = () => updated.deploymentConfig.versionNumber===next;
+  const urlOK = () => Boolean(web(live)?.url) && web(updated)?.url===web(live).url;
+  if (!versionOK() || !urlOK()) {
+    await new Promise(resolve=>setTimeout(resolve,3000));
+    updated = await api(path); // Read only. Never repeat the write.
+  }
+  console.log('Expected version',next,'observed',updated.deploymentConfig.versionNumber);
+  console.log('URL unchanged:',urlOK(),'matches deployment ID:',matchesId(updated));
+  check(versionOK(),'Live version differs from requested version');
+  check(urlOK(),'Web app URL changed or missing');
   console.log('Verified deployment version '+next+' with the existing URL');
 }
 await run().catch(err=>{
