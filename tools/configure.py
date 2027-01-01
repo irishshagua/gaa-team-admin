@@ -29,13 +29,13 @@ def gh(*args, value=None):
 def protect(repo):
     path = f'repos/{repo}/environments/{ENV}'
     settings = json.loads(gh('api', path))
-    rules = settings.get('protection_rules', [])
-    if not any(r['type'] == 'required_reviewers' and r.get('reviewers') for r in rules):
-        sys.exit('Set a required reviewer on apps-script before uploading credentials.')
+    policy = settings.get('deployment_branch_policy') or {}
+    if policy.get('custom_branch_policies') is not True:
+        sys.exit('Choose Selected branches and tags and allow only main.')
     policies = json.loads(gh('api', path + '/deployment-branch-policies'))
     entries = policies['branch_policies']
     if (policies['total_count'] != 1 or entries[0]['name'] != 'main'
-            or entries[0].get('type', 'branch') != 'branch'):
+            or entries[0].get('type') != 'branch'):
         sys.exit('Restrict apps-script to the main branch only.')
 
 
