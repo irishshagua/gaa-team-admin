@@ -1,5 +1,13 @@
 name: Deploy Apps Script
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'sign.gs'
+      - 'build.mjs'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
       component:
@@ -12,7 +20,9 @@ on:
         default: false
 permissions:
   contents: read
-concurrency: apps-script-release
+concurrency:
+  group: apps-script-release
+  cancel-in-progress: false
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
@@ -28,7 +38,29 @@ jobs:
           node-version: '24'
       - run: node build.mjs
       - run: node tests/release.mjs
-      - run: node deploy.mjs
+      - name: Check both targets before publishing on push
+        if: github.event_name == 'push'
+        env:
+          CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          SCRIPT_ID: ${{ secrets.FRONTEND_SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ secrets.FRONTEND_DEPLOYMENT_ID }}
+          DATA_SCRIPT_ID: ${{ secrets.BACKEND_SCRIPT_ID }}
+          DATA_DEPLOYMENT_ID: ${{ secrets.BACKEND_DEPLOYMENT_ID }}
+          DATA_CONFIGURED: ${{ vars.BACKEND_SHEET_CONFIGURED }}
+        run: |
+          set -euo pipefail
+          test "$DATA_CONFIGURED" = true || { echo "Confirm the backend sheet configuration first"; exit 1; }
+          for component in backend frontend; do
+            COMPONENT="$component" PUBLISH=false node deploy.mjs
+          done
+          for component in backend frontend; do
+            COMPONENT="$component" PUBLISH=true node deploy.mjs
+          done
+      - name: Manual single-component check or release
+        if: github.event_name == 'workflow_dispatch'
+        run: node deploy.mjs
         env:
           COMPONENT: ${{ inputs.component }}
           PUBLISH: ${{ inputs.publish }}
