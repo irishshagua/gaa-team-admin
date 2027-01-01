@@ -1,14 +1,8 @@
 // Private standalone project. Deploy as user accessing the web app, Google accounts only.
 function doGet(){
- const auth=ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
- let html;
- if(auth.getAuthorizationStatus()===ScriptApp.AuthorizationStatus.REQUIRED){
-   const url=auth.getAuthorizationUrl();
-   const link=url && url.startsWith('https://') ?
-     '<a target="_blank" rel="noopener" href="'+url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">Review Google permissions</a>' :
-     'Reopen the app with your coach account.';
-   html='<main style="font:18px/1.5 system-ui;color:#123963;max-width:28em;margin:3em auto;padding:1em"><h2>Finish Google sign-in</h2><p>Use the account listed by your coach. Allow access to your email address and permission to connect to an external service. This lets roll call check your access and contact the attendance service.</p><p>'+link+'</p><p>Once approved, return here and refresh this page.</p></main>';
- }else html=page_();
+ // Let Google prompt within the deployed web app. Never send coaches to the project.
+ ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+ const html=page_();
  return HtmlService.createHtmlOutput(html).addMetaTag('viewport','width=device-width, initial-scale=1').setTitle('Team roll call')
 }
 function loadEvent(id){return send_('load',[id])}

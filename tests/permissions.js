@@ -1,12 +1,11 @@
 const assert=require('node:assert/strict');
 let required=true;
-const ScriptApp={AuthMode:{FULL:1},AuthorizationStatus:{REQUIRED:1},
- getAuthorizationInfo:()=>({getAuthorizationStatus:()=>Number(required),
- getAuthorizationUrl:()=> 'https://accounts.google.com/?a=1&b=2'})};
+const ScriptApp={AuthMode:{FULL:1},requireAllScopes(mode){
+ assert.equal(mode,1);
+ if(required)throw Error('Native consent required');
+}};
 const HtmlService={createHtmlOutput:html=>({addMetaTag(){return this},setTitle(){return html}})};
-assert.match(doGet(),/Review Google permissions/);
-assert.match(doGet(),/a=1&amp;b=2/);
-assert.doesNotMatch(doGet(),/Find a player/);
+assert.throws(()=>doGet(),/Native consent required/);
 required=false;
 assert.match(doGet(),/Find a player/);
 const user=()=>({getEmail:()=>'sample@example.invalid'});
