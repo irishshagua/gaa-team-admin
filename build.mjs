@@ -17,7 +17,10 @@ for (const side of ['backend','frontend']) {
   if (side === 'frontend') code += 'function page_(){return '+JSON.stringify(html)+'}\n';
   new Script(code);
   if (side === 'backend') run(code + '\n' + file('tests/backend.js'));
-  else run(file('tests/ui.js').replace('// INSERT APP', () => app));
+  else {
+    run(code + '\n' + file('tests/permissions.js'));
+    run(file('tests/ui.js').replace('// INSERT APP', () => app));
+  }
   mkdirSync('dist/'+side, {recursive:true});
   writeFileSync('dist/'+side+'/Code.gs',code);
   writeFileSync('dist/'+side+'/appsscript.json',manifest);

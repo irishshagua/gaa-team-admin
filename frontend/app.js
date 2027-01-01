@@ -2,7 +2,7 @@ const el=id=>document.getElementById(id);
 let data,picked=new Set(),dirty=false;
 function busy(flag){document.querySelectorAll('button,input,select').forEach(x=>x.disabled=flag);el('retry').hidden=true}
 function message(s){el('message').textContent=s}
-function fail(err){if(/Access denied/.test(err.message)){data=null;dirty=false;picked.clear();for(const id of ["players","details","events","count","hint"])el(id).replaceChildren();el("search").value=""}busy(false);message(err.message||'Connection failed. Check saved marks before retrying.');el('retry').hidden=false;if(data)el('events').value=data.event.id;else{el('save').disabled=el('finish').disabled=true}}
+function fail(err){if(/Access denied/.test(err.message)){data=null;dirty=false;picked.clear();for(const id of ["players","details","events","count","hint"])el(id).replaceChildren();el("search").value=""}busy(false);message(err.message||'Connection failed. Check saved marks before retrying.');el('retry').hidden=false;if(data)el('events').value=data.event.id;else{el('events').disabled=el('search').disabled=el('save').disabled=el('finish').disabled=true}}
 function render(){
  const term=el('search').value.toLowerCase().trim();el('players').replaceChildren();
  for(const p of data.rows){
