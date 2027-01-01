@@ -20,7 +20,7 @@ function show(d,msg){
  data=d;dirty=false;picked=new Set(d.rows.filter(x=>x.mark==='Present').map(x=>x.id));
  el('events').replaceChildren(...d.events.map(e=>new Option(e.label,e.id,false,e.id===d.event.id)));
  el('details').textContent=[d.event.venue,d.event.status].filter(Boolean).join(' · ');
- el('hint').textContent=d.rows.some(x=>x.pending)?'Provisional squad · Previous interest used where participation is pending.':'';
+ el('hint').textContent=d.event.code==='Dual'?'All active players':d.event.code+' and Dual players';
  el('search').value='';total();render();busy(false);message(msg);window.scrollTo(0,0)
 }
 function load(id){busy(true);message('Loading…');google.script.run.withFailureHandler(fail).withSuccessHandler(d=>show(d,'Ready')).loadEvent(id)}

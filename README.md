@@ -19,6 +19,8 @@ Sign in with the Google account your team administrator has approved. For quick 
 
 The owner and every enabled coach can take attendance and correct any non-cancelled event, including completed sessions. Enter a Google email in Coaches column A and tick Enabled in C. The legacy role in B is ignored. The owner manages players, events and access in the private spreadsheet. App access grants no spreadsheet permissions.
 
+Set **Code** in Players to LGFA, Camogie or Dual. Dual players appear on both rolls. Dual events include everyone active and count separately. Use Inactive to keep a player’s history. Tick each registration independently. Outstanding registrations never hide a player from roll call.
+
 In the Celbridge workbook, **Event Attendance** shows dates, codes, opposition, counts and names of players present. The hidden **Attendance Audit** retains individual changes for troubleshooting. Keep it in place for saves.
 
 All enabled coaches can see both codes. Do not assign access if a coach should see only one code. Disable a coach by clearing Enabled. This blocks subsequent requests but cannot erase information already shown on a device.

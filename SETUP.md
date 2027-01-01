@@ -8,19 +8,19 @@ Tab names and column positions matter. Header labels are suggestions except the 
 
 | Tab | Layout |
 | --- | --- |
-| Players | Rows 2–101. A player ID, B display name, C fallback interest, D–H reserved, I LGFA participation, J Camogie participation. |
+| Players | Rows 2–101. A player ID, B display name, C Code dropdown (LGFA, Camogie, Dual, Inactive), D LGFA registered and E Camogie registered (checkboxes). |
 | Events | Rows 2–101. A event ID, B real date, C code, D event type, E venue, F status, G private notes, H match format, I opposition. Optional J/K summary totals. |
 | Mobile Attendance | Extend through column CX. C2:CX2 contains event IDs horizontally. A4:A103 contains player IDs vertically. C4:CX103 holds plain text marks. Column B can display names for admins. |
 | Coaches | Rows 2–101. A Google account email, B reserved for legacy role labels (can be hidden), C checkbox, D optional name. Use one row per account. Duplicates deny access. |
 | Attendance Audit | A1:H1 must start with **Time (UTC)** in A1, followed by Account, Role, Action, Event, Player ID, Before, After. Keep this tab append-only. |
 
-Use Active or Inactive in Players I/J. Blank or Pending review falls back to C using Both, Football Only or Camogie Only. Dual includes either code. The roster uses current participation, so check eligibility before correcting older events. Additional private columns after J are optional. The app does not need parent contacts.
+LGFA and Camogie sessions include the named code and Dual players. Dual sessions include all three active codes. Blank, unrecognised and Inactive codes are excluded. The app reads only Players A:C. Registration is tracked independently for each applicable code. Keep IDs stable and mark departing players Inactive to retain history. Older events use the current roster for corrections.
 
 Use LGFA, Camogie or Dual in Events C. Common types are Training, Match, Blitz and Other. Use Planned, Completed or Cancelled in F. Record Go Games or U13 in H and the opponent or blitz opponents in I. These are visible to coaches. Never reuse an ID or move a grid header without its corresponding marks. Keep formulas out of the marks grid. Valid marks are blank, Unknown, Present and Absent.
 
-For a first test, put P001 and Sample Player in Players A2/B2 with Active in I2 and Inactive in J2. Enter E001, today's date, LGFA, Training, Test venue and Planned across Events A2:F2. Put E001 in Mobile Attendance C2 and P001 in A4. Leave C4 blank.
+For a first test, put P001 and Sample Player in Players A2/B2 with LGFA in C2. Enter E001, today's date, LGFA, Training, Test venue and Planned across Events A2:F2. Put E001 in Mobile Attendance C2 and P001 in A4. Leave C4 blank.
 
-An existing Dashboard, Latest Event tab, registration columns or bound scripts are optional workbook features. This build does not create or replace them. The audit covers changed marks saved through this app only. Direct sheet edits and older web apps bypass its lock and audit.
+An existing Dashboard, registration columns or bound scripts are optional workbook features. This build does not create or replace them. The audit covers changed marks saved through this app only. Direct sheet edits and older web apps bypass its lock and audit.
 
 ## Install the build
 

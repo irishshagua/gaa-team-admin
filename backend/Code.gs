@@ -79,21 +79,20 @@ function snapshot_(id){
   const ids=m.getRange('A4:A103').getValues().flat(),range=m.getRange(4,col,100,1);
   check_(!range.getFormulas().flat().some(Boolean),'Attendance column contains formulas.');
   const marks=readMarks_(range), code=e.code;
-  const people=b.getSheetByName('Players').getRange('A2:J101').getValues().filter(r=>r[0]&&r[1]);
+  const people=b.getSheetByName('Players').getRange('A2:C101').getValues().filter(r=>r[0]&&r[1]);
   check_(new Set(people.map(r=>r[0])).size===people.length,'Duplicate player ID.');
   const rows=[];
   for(const r of people){
-    const pending=v=>!v||v==='Pending review';
-    const inCode=(v,interest)=>v==='Active'||(pending(v)&&[interest,'Both'].includes(r[2]));
-    const f=code!=='Camogie'&&inCode(r[8],'Football Only'),c=code!=='LGFA'&&inCode(r[9],'Camogie Only');
-    if(!f&&!c)continue;
+    const plays=r[2];
+    if(!['LGFA','Camogie','Dual'].includes(plays))continue;
+    if(code!=='Dual'&&plays!=='Dual'&&plays!==code)continue;
     const i=ids.indexOf(r[0]);
     check_(i>=0 && ids.lastIndexOf(r[0])===i,'Missing or duplicate player slot.');
     check_(['','Unknown','Absent','Present'].includes(marks[i]),'Unexpected mark. Check the attendance grid.');
-    rows.push({id:r[0],name:String(r[1]),mark:marks[i]||'Unknown',pending:(f&&pending(r[8]))||(c&&pending(r[9]))});
+    rows.push({id:r[0],name:String(r[1]),mark:marks[i]||'Unknown'});
   }
   rows.sort((a,b)=>a.name.localeCompare(b.name));
-  check_(rows.length,'No eligible players. Check participation.');
+  check_(rows.length,'No eligible players. Check the Code column in Players.');
   const version=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify([e,rows,ids,col,marks]),Utilities.Charset.UTF_8));
   return {data:{events,event:e,rows,version},ids,marks,range};
 }
