@@ -12,19 +12,16 @@ Sign in with the Google account your team administrator has approved. For quick 
 
 1. Check the date, code and venue. The app opens the latest dated non-cancelled event, which can be a future event. Pick a different event if needed.
 2. Search by name and tick players as they arrive. **Save attendance** records the ticks. Unticking a previously present player returns them to Unknown. Other absences stay recorded.
-3. **Finish session** asks for confirmation, then marks every unticked eligible player absent, including players hidden by search. It does not change the event status. An administrator sets Completed in Events to lock coach edits.
+3. **Finish session** asks for confirmation, then marks every unticked eligible player absent, including players hidden by search. It does not change the event status. Set Completed in Events for reporting. Coaches can still correct attendance.
 4. If another coach saved first, reload and review the new marks before trying again.
 
 ## Who can do what?
 
-| Capability | Coach | App admin | Sheet owner |
-| --- | --- | --- | --- |
-| View eligible names and attendance for non-cancelled events | Yes | Yes | Yes |
-| Save or finish open sessions | Yes | Yes | Yes |
-| Correct completed events | No | Yes | Yes |
-| Maintain players, events, access and audit records in the private sheet | No | No | Yes |
+The owner and every enabled coach can take attendance and correct any non-cancelled event, including completed sessions. Enter a Google email in Coaches column A and tick Enabled in C. The legacy role in B is ignored. The owner manages players, events and access in the private spreadsheet. App access grants no spreadsheet permissions.
 
-The owner is automatically an admin. An app role does not grant Drive access. All enabled coaches can see both codes. Do not assign access if a coach should see only one code. Disable a coach by clearing Enabled. This blocks subsequent requests but cannot erase information already shown on a device.
+In the Celbridge workbook, **Event Attendance** shows dates, codes, opposition, counts and names of players present. The hidden **Attendance Audit** retains individual changes for troubleshooting. Keep it in place for saves.
+
+All enabled coaches can see both codes. Do not assign access if a coach should see only one code. Disable a coach by clearing Enabled. This blocks subsequent requests but cannot erase information already shown on a device.
 
 ## Set up another team
 

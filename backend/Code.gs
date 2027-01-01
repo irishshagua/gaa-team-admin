@@ -12,8 +12,8 @@ function role_(email){
  const b=book_();
  if(email && email===b.getOwner().getEmail().toLowerCase())return 'Admin';
  const list=b.getSheetByName('Coaches').getRange('A2:C101').getValues().filter(r=>String(r[0]).trim().toLowerCase()===email);
- check_(email && list.length===1 && list[0][2]===true && ['Coach','Admin'].includes(list[0][1]),'Access denied');
- return list[0][1];
+ check_(email && list.length===1 && list[0][2]===true,'Access denied');
+ return 'Coach';
 }
 function verify_(raw){
  check_(raw.length<12000,'Denied');
@@ -37,11 +37,10 @@ function doPost(e){
  out.error='Reload to check attendance. Ask the administrator if this continues.';
  const [id,v,players,finish]=q.args;
  const data=q.action==='load'?load_(id):save_(id,v,players,finish,q.email,role);
- data.role=role;
  out={data};
  }finally{lock.releaseLock()}
  }catch(err){
- if(/^Records changed|^Attendance changed|^Completed events|^Event unavailable/.test(err.message))out.error=err.message;
+ if(/^Records changed|^Attendance changed|^Event unavailable/.test(err.message))out.error=err.message;
  }
  return reply_(out)
 }
@@ -101,7 +100,6 @@ function snapshot_(id){
 function load_(id){return snapshot_(id).data}
 function save_(id,version,present,finish,email,role){
   const {data,range,marks,ids}=snapshot_(id);
-    check_(role==='Admin'||data.event.status!=='Completed','Completed events require an admin.');
     check_(id===data.event.id && version===data.version,'Records changed. Reload and review before saving.');
     check_(Array.isArray(present)&&typeof finish==='boolean','Invalid submission.');
     const picked=new Set(present);

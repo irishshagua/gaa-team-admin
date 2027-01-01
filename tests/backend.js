@@ -5,9 +5,9 @@ const events=slots.map((s,i)=>[s,new Date(2027,0,i+1),['Dual','LGFA','Camogie'][
 const mock={getSheetByName:n=>({getRange:(a,c)=>({getSheet:()=>({getSheetId:()=>30}),getRow:()=>4,getColumn:()=>c,getFormulas:()=>[],getValues:()=>n==='Events'?events:n==='Players'?people:a==='C2:CX2'?[slots]:a==='A4:A103'?ids.map(x=>[x]):vals[c-3].map(x=>[x]),setValues:v=>vals[c-3]=v.flat()})}),getSpreadsheetTimeZone:()=>''};
 book_=()=>mock; const Utilities={formatDate:d=>String(d),base64EncodeWebSafe:x=>x,computeDigest:(_,x)=>x,DigestAlgorithm:{},Charset:{}},LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},SpreadsheetApp={flush(){}};
 
-let enabled=true,audit=[];
+let enabled=true,audit=[],label='Coach';
 const old=mock.getSheetByName;
-mock.getSheetByName=n=>n==='Coaches'?{getRange:()=>({getValues:()=>[['coach@example.invalid','Coach',enabled]]})}:n==='Attendance Audit'?{getSheetId:()=>777,getRange:()=>({getValue:()=>'Time (UTC)'})}:old(n);
+mock.getSheetByName=n=>n==='Coaches'?{getRange:()=>({getValues:()=>[['coach@example.invalid',label,enabled]]})}:n==='Attendance Audit'?{getSheetId:()=>777,getRange:()=>({getValue:()=>'Time (UTC)'})}:old(n);
 mock.getOwner=()=>({getEmail:()=>'admin@example.invalid'});mock.getId=()=>1;
 readMarks_=r=>r.getValues().flat();
 const Sheets={Spreadsheets:{batchUpdate:({requests})=>{assert.equal(requests.length-1,requests.at(-1).appendCells.rows.length);audit.push(...requests.pop().appendCells.rows);for(const {updateCells:{start,rows}} of requests)vals[start.columnIndex-2][start.rowIndex-3]=rows[0].values[0].userEnteredValue.stringValue}}};
@@ -23,8 +23,13 @@ events[2][5]='Cancelled';assert.equal(loadEvent('').event.id,'E002');
 console.log('Server tests passed')
 
 assert.equal(audit.length,4);assert.equal(audit[0].values[1].userEnteredValue.stringValue,'coach@example.invalid');
-events[1][5]='Completed';let d2=load_('E002');assert.throws(()=>saveEvent('E002',d2.version,[],true),/Completed/);
-enabled=false;assert.throws(()=>role_('coach@example.invalid'));assert.throws(()=>saveEvent('E001',load_('E001').version,[],true));assert.equal(audit.length,4);
+events[1][5]='Completed';let d2=load_('E002');const marked=saveEvent('E002',d2.version,['P003'],false);
+assert.equal(vals[1][0],'Present');
+saveEvent('E002',marked.version,['P003'],true);
+assert.equal(vals[1][2],'Absent');
+for (label of ['', 'Coach','Admin']) assert.equal(role_('coach@example.invalid'),'Coach');
+const beforeRevocation=audit.length;
+enabled=false;assert.throws(()=>role_('coach@example.invalid'));assert.throws(()=>saveEvent('E001',load_('E001').version,[],true));assert.equal(audit.length,beforeRevocation);
 const PropertiesService={getScriptProperties:()=>({getProperty:()=>'a'.repeat(64)})};
 Utilities.computeHmacSha256Signature=(body,key)=>require('crypto').createHmac('sha256',key).update(body).digest('base64');
 const body=JSON.stringify({time:Date.now(),email:'admin@example.invalid',action:'load'});

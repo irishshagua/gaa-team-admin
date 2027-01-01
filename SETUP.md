@@ -11,7 +11,7 @@ Tab names and column positions matter. Header labels are suggestions except the 
 | Players | Rows 2–101. A player ID, B display name, C fallback interest, D–H reserved, I LGFA participation, J Camogie participation. |
 | Events | Rows 2–101. A event ID, B real date, C code, D event type, E venue, F status, G private notes, H match format, I opposition. Optional J/K summary totals. |
 | Mobile Attendance | Extend through column CX. C2:CX2 contains event IDs horizontally. A4:A103 contains player IDs vertically. C4:CX103 holds plain text marks. Column B can display names for admins. |
-| Coaches | Rows 2–101. A Google account email, B Coach or Admin, C checkbox, D optional name. Use one row per account. Duplicates deny access. |
+| Coaches | Rows 2–101. A Google account email, B reserved for legacy role labels (can be hidden), C checkbox, D optional name. Use one row per account. Duplicates deny access. |
 | Attendance Audit | A1:H1 must start with **Time (UTC)** in A1, followed by Account, Role, Action, Event, Player ID, Before, After. Keep this tab append-only. |
 
 Use Active or Inactive in Players I/J. Blank or Pending review falls back to C using Both, Football Only or Camogie Only. Dual includes either code. The roster uses current participation, so check eligibility before correcting older events. Additional private columns after J are optional. The app does not need parent contacts.
@@ -28,7 +28,7 @@ An existing Dashboard, Latest Event tab, registration columns or bound scripts a
 2. On the backend set the SPREADSHEET_ID script property to the ID between /d/ and /edit in the private sheet URL. Run setup as owner. It checks access and creates TEAM_KEY if missing. Never log the key.
 3. Deploy the backend as a web app running as the owner with Anyone access. This exposes a public POST endpoint. It verifies signed requests and checks the account against the sheet. Unauthenticated traffic can still consume Apps Script quota. Keep project editor access restricted to the owner.
 4. In frontend script properties set TEAM_URL to the backend /exec address and TEAM_KEY to the same secret. Deploy as User accessing the web app with Anyone with a Google account access. Share only the frontend URL with authorised coaches. The frontend obtains the identity from Google on each request.
-5. Check owner access and a rejected second account. Enable that account as Coach using synthetic data. Save a tick, reload and check C4 plus an audit row. Test Finish, Completed edit restrictions and revocation. Test from a phone before live use.
+5. Check owner access and a rejected second account. Enable that account using synthetic data. Save a tick, reload and check C4 plus an audit row. Test Finish, corrections to Completed sessions and revocation. Test from a phone before live use.
 
 ## Existing installations
 
